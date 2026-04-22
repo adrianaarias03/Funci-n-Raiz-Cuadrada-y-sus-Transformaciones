@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Función Raíz Cuadrada y sus Transformaciones</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap');
+
+  :root {
+    --azul: #1a3c6e;
+    --azul-med: #2563b0;
+    --azul-claro: #4a90d9;
+    --azul-suave: #dbeafe;
+    --naranja: #e07b20;
+    --naranja-claro: #fb923c;
+    --naranja-suave: #fff3e0;
+    --verde: #16a34a;
+    --verde-suave: #dcfce7;
+    --rojo: #dc2626;
+    --rojo-suave: #fee2e2;
+    --gris: #f1f5f9;
+    --texto: #1e293b;
+    --blanco: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, #0f2444 0%, #1a3c6e 50%, #0f2444 100%);
+    min-height: 100vh;
+    color: var(--texto);
+    font-size: 15px;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(90deg, #1a3c6e, #2563b0);
+    padding: 18px 16px 14px;
+    text-align: center;
+    border-bottom: 3px solid var(--naranja);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+  .header h1 {
+    color: #fff;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+  }
+  .header .formula-header {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--naranja-claro);
+    font-size: 19px;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    overflow-x: auto;
+    background: #0f2444;
+    padding: 8px 8px 0;
+    gap: 6px;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.65);
+    border: none;
+    border-radius: 8px 8px 0 0;
+    padding: 8px 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab-btn.active {
+    background: var(--blanco);
+    color: var(--azul);
+  }
+  .tab-btn:not(.active):hover {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+  }
+
+  /* PAGES */
+  .page { display: none; padding: 14px; }
+  .page.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--blanco);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+  }
+  .card-blue {
+    background: var(--azul-suave);
+    border-left: 4px solid var(--azul-med);
+  }
+  .card-orange {
+    background: var(--naranja-suave);
+    border-left: 4px solid var(--naranja);
+  }
+  .card-green {
+    background: var(--verde-suave);
+    border-left: 4px solid var(--verde);
+  }
+
+  /* SECTION TITLES */
+  .sec-title {
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--azul);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .step-badge {
+    background: var(--naranja);
+    color: #fff;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+  .step-badge.blue { background: var(--azul-med); }
+  .step-badge.green { background: var(--verde); }
+
+  /* FORMULAS */
+  .formula-box {
+    background: var(--azul);
+    color: #fff;
+    border-radius: 10px;
+    padding: 12px 16px;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    margin: 10px 0;
+    letter-spacing: 0.5px;
+  }
+  .formula-inline {
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(37,99,176,0.1);
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 14px;
+    color: var(--azul);
+    font-weight: 700;
+  }
+
+  /* FRACTION - vertical */
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: var(--azul);
+    font-size: 13px;
+    line-height: 1.1;
+  }
+  .frac span:first-child {
+    border-bottom: 2px solid var(--azul);
+    padding-bottom: 1px;
+  }
+  .frac span { padding: 0 3px; }
+
+  /* PARAM BLOCKS */
+  .param-block {
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .param-b { background: #eff6ff; border: 1.5px solid #93c5fd; }
+  .param-a { background: #fff7ed; border: 1.5px solid #fdba74; }
+  .param-c { background: #f0fdf4; border: 1.5px solid #86efac; }
+
+  .param-title {
+    font-size: 14px;
+    font-weight: 900;
+    margin-bottom: 6px;
+  }
+  .param-b .param-title { color: #1d4ed8; }
+  .param-a .param-title { color: #c2410c; }
+  .param-c .param-title { color: #15803d; }
+
+  /* INTERP RAPIDA */
+  .interp-box {
+    background: linear-gradient(135deg, #1a3c6e, #2563b0);
+    color: #fff;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin: 10px 0;
+    font-size: 13px;
+  }
+  .interp-box .interp-title {
+    font-weight: 900;
+    color: var(--naranja-claro);
+    font-size: 13px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .interp-item { margin: 4px 0; line-height: 1.4; }
+  .interp-item::before { content: "⚡ "; }
+
+  /* CONTROLS */
+  .slider-group { margin-bottom: 14px; }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+  }
+  .slider-name {
+    font-weight: 900;
+    font-size: 15px;
+  }
+  .slider-name.b { color: #1d4ed8; }
+  .slider-name.a { color: #c2410c; }
+  .slider-name.c { color: #15803d; }
+  .slider-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 2px 10px;
+    border-radius: 6px;
+    min-width: 48px;
+    text-align: center;
+  }
+  .slider-val.b { background: #dbeafe; color: #1d4ed8; }
+  .slider-val.a { background: #ffedd5; color: #c2410c; }
+  .slider-val.c { background: #dcfce7; color: #15803d; }
+
+  input[type=range] {
+    width: 100%;
+    accent-color: var(--azul-med);
+    height: 6px;
+  }
+
+  /* CANVAS */
+  canvas {
+    width: 100%;
+    border-radius: 10px;
+    display: block;
+    background: #fff;
+  }
+
+  /* INFO PANEL */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .info-item {
+    background: var(--gris);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+  }
+  .info-item-label {
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .info-item-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--azul);
+    margin-top: 3px;
+  }
+
+  /* ANALYSIS STEPS */
+  .steps-container { margin-top: 6px; }
+  .step-row {
+    background: #fff;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    border: 1.5px solid #e2e8f0;
+    overflow: hidden;
+  }
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .step-header:active { background: #f8fafc; }
+  .step-header-text { font-weight: 700; font-size: 14px; flex: 1; }
+  .step-arrow { font-size: 14px; transition: transform 0.2s; }
+  .step-row.open .step-arrow { transform: rotate(90deg); }
+  .step-body {
+    display: none;
+    padding: 12px 14px 14px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .step-row.open .step-body { display: block; }
+
+  /* ACTIVITIES */
+  .activity-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+    border-top: 4px solid var(--naranja);
+  }
+  .activity-num {
+    background: var(--naranja);
+    color: #fff;
+    font-weight: 900;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 8px;
+  }
+  .activity-q {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--azul);
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+
+  /* OPTIONS */
+  .options-list { display: flex; flex-direction: column; gap: 8px; }
+  .option-btn {
+    background: var(--gris);
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 11px 14px;
+    text-align: left;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--texto);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .option-btn:active { transform: scale(0.98); }
+  .option-btn.correct { background: var(--verde-suave); border-color: var(--verde); color: var(--verde); }
+  .option-btn.wrong { background: var(--rojo-suave); border-color: var(--rojo); color: var(--rojo); }
+  .option-letter {
+    font-weight: 900;
+    font-size: 14px;
+    width: 24px;
+    flex-shrink: 0;
+  }
+
+  /* FEEDBACK */
+  .feedback {
+    display: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--verde-suave); color: #15803d; }
+  .feedback.ko { background: var(--rojo-suave); color: #b91c1c; }
+
+  /* INPUT ACTIVITY */
+  .input-group { margin-bottom: 10px; }
+  .input-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--azul);
+    margin-bottom: 5px;
+  }
+  .input-row { display: flex; gap: 8px; align-items: center; }
+  .input-row input {
+    flex: 1;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--texto);
+    background: #fff;
+    outline: none;
+    transition: border 0.15s;
+  }
+  .input-row input:focus { border-color: var(--azul-claro); }
+  .check-btn {
+    background: var(--azul-med);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .check-btn:active { transform: scale(0.97); }
+
+  /* SCORE */
+  .score-bar {
+    background: var(--azul);
+    color: #fff;
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .score-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--naranja-claro);
+  }
+
+  /* LIST STYLES */
+  ul.teach { padding-left: 0; list-style: none; }
+  ul.teach li {
+    padding: 5px 0;
+    padding-left: 20px;
+    position: relative;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  ul.teach li::before {
+    content: "●";
+    position: absolute;
+    left: 4px;
+    color: var(--naranja);
+    font-size: 10px;
+    top: 7px;
+  }
+
+  .highlight { color: var(--naranja); font-weight: 900; }
+  .highlight-b { color: #1d4ed8; font-weight: 900; }
+  .highlight-a { color: #c2410c; font-weight: 900; }
+  .highlight-c { color: #15803d; font-weight: 900; }
+
+  .mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0;
+    font-size: 13px;
+  }
+  .mini-table th {
+    background: var(--azul);
+    color: #fff;
+    padding: 7px 10px;
+    font-weight: 700;
+    text-align: left;
+  }
+  .mini-table td { padding: 7px 10px; border-bottom: 1px solid #e2e8f0; }
+  .mini-table tr:last-child td { border-bottom: none; }
+  .mini-table tr:nth-child(even) td { background: var(--gris); }
+
+  .canvas-wrap {
+    position: relative;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1.5px solid #e2e8f0;
+    margin-bottom: 10px;
+  }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot {
+    width: 12px; height: 4px; border-radius: 2px;
+  }
+
+  .reset-btn {
+    background: #64748b;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .tag-blue { background: var(--azul-suave); color: var(--azul-med); }
+  .tag-orange { background: var(--naranja-suave); color: var(--naranja); }
+
+  .divider { height: 1px; background: #e2e8f0; margin: 14px 0; }
+
+  p.desc { font-size: 13px; line-height: 1.6; color: #475569; margin-bottom: 8px; }
+  p.desc strong { color: var(--texto); }
+
+  /* ACTIVITY CANVAS */
+  .act-canvas {
+    width: 100%;
+    border-radius: 8px;
+    border: 1.5px solid #e2e8f0;
+    display: block;
+    background: #f8fafc;
+  }
+
+  /* RADICAL CON TECHO (vinculum) */
+  .rad {
+    display: inline-flex;
+    align-items: flex-end;
+    vertical-align: middle;
+    position: relative;
+    line-height: 1;
+  }
+  .rad-sym {
+    font-size: 1.35em;
+    line-height: 1;
+    margin-right: -2px;
+    font-weight: 400;
+    font-family: 'Times New Roman', serif;
+    position: relative;
+    top: 1px;
+  }
+  .rad-body {
+    display: inline-block;
+    border-top: 3.5px solid currentColor;
+    padding: 1px 3px 0 2px;
+    white-space: nowrap;
+    line-height: 1.2;
+    margin-left: 3px;
+  }
+  /* Versión grande para formula-box */
+  .formula-box .rad { font-size: inherit; }
+  .formula-box .rad-sym { font-size: 1.4em; }
+  .formula-box .rad-body { border-top-width: 3.5px; padding: 2px 4px 0 2px; margin-left: 0px; }
+  /* Versión inline */
+  .formula-inline .rad-sym { font-size: 1.25em; }
+  .formula-inline .rad-body { border-top-width: 3px; margin-left: 3px; }
+  /* Header grande */
+  .formula-header .rad-sym { font-size: 1.5em; }
+  .formula-header .rad-body { border-top-width: 3.5px; margin-left: 0px; }
+  /* Colores heredados */
+  .rad-w { color: #fff; }
+  .rad-b { color: var(--azul); }
+  .rad-o { color: var(--naranja); }
+  .rad-g { color: var(--verde); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="formula-header">f(x) = a<span class="rad"><span class="rad-sym">√</span><span class="rad-body" style="border-top:3.5px solid var(--naranja-claro);">x+b</span></span> + c</div>
+  <h1>Función Raíz Cuadrada y sus Transformaciones</h1>
+  <div style="margin-top:6px;font-size:11px;color:rgba(255,255,255,0.75);line-height:1.6;">
+    Undécimo Grado &nbsp;·&nbsp; Ministerio de Educación Pública &nbsp;·&nbsp; Prof. Adriana Arias
+  </div>
+</div>
+
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="showPage('teoria')">📚 Teoría</button>
+  <button class="tab-btn" onclick="showPage('explorar')">🔢 Explorar</button>
+  <button class="tab-btn" onclick="showPage('actividades')">✏️ Actividades</button>
+  <button class="tab-btn" onclick="showPage('resumen')">📋 Resumen</button>
+</div>
+
+<!-- ===================== TEORÍA ===================== -->
+<div id="page-teoria" class="page active">
+
+  <div class="card">
+    <div class="sec-title">⚡ Función Base</div>
+    <div class="formula-box">f₀(x) = <span class="rad rad-w"><span class="rad-sym">√</span><span class="rad-body">x</span></span></div>
+    <div class="info-grid">
+      <div class="info-item"><div class="info-item-label">Dominio</div><div class="info-item-val">[0,+∞[</div></div>
+      <div class="info-item"><div class="info-item-label">Ámbito</div><div class="info-item-val">[0,+∞[</div></div>
+      <div class="info-item"><div class="info-item-label">Punto inicial</div><div class="info-item-val">(0, 0)</div></div>
+      <div class="info-item"><div class="info-item-label">Tipo</div><div class="info-item-val">Creciente</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">📐 Forma General</div>
+    <div class="formula-box">f(x) = a<span class="rad rad-w"><span class="rad-sym">√</span><span class="rad-body">x+b</span></span> + c</div>
+    <p class="desc">Los parámetros <strong>a</strong>, <strong>b</strong> y <strong>c</strong> producen transformaciones geométricas sobre la función base. Se analizan en este orden:</p>
+    <div class="info-grid">
+      <div class="info-item"><div class="info-item-label" style="color:#1d4ed8">b</div><div class="info-item-val">Traslación<br>horizontal</div></div>
+      <div class="info-item"><div class="info-item-label" style="color:#c2410c">a</div><div class="info-item-val">Homotecia<br>y reflexión</div></div>
+      <div class="info-item"><div class="info-item-label" style="color:#15803d">c</div><div class="info-item-val">Traslación<br>vertical</div></div>
+      <div class="info-item"><div class="info-item-label">Punto inicial</div><div class="info-item-val">(−b, c)</div></div>
+    </div>
+  </div>
+
+  <!-- PASO 1: b -->
+  <div class="step-row open">
+    <div class="step-header" onclick="toggleStep(this)">
+      <div class="step-badge">1</div>
+      <div class="step-header-text" style="color:#1d4ed8">Parámetro b — Traslación horizontal</div>
+      <div class="step-arrow">▶</div>
+    </div>
+    <div class="step-body">
+      <div class="param-block param-b">
+        <div class="param-title">¿Dónde está b?</div>
+        <p class="desc">Está <strong>dentro</strong> de la raíz: <span class="formula-inline"><span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x+b</span></span></span>. Por eso afecta el <strong>eje x</strong>.</p>
+      </div>
+      <p class="desc"><strong>Efecto principal:</strong> mueve toda la gráfica <strong>horizontalmente</strong>.</p>
+      <div class="mini-table-wrap">
+        <table class="mini-table">
+          <tr><th>Condición</th><th>Desplazamiento</th></tr>
+          <tr><td>b &gt; 0</td><td>⬅ b unidades a la izquierda</td></tr>
+          <tr><td>b &lt; 0</td><td>➡ |b| unidades a la derecha</td></tr>
+        </table>
+      </div>
+      <p class="desc" style="margin-top:8px">La raíz "existe" cuando x + b ≥ 0, es decir cuando <span class="formula-inline">x = −b</span>. Allí comienza la gráfica.</p>
+      <div class="interp-box">
+        <div class="interp-title">⚡ Interpretación rápida</div>
+        <div class="interp-item">b cambia <strong>desde qué x</strong> empieza la función</div>
+        <div class="interp-item">Punto inicial en x: <strong>x = −b</strong></div>
+        <div class="interp-item">Dominio: <strong>[−b, +∞[</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 2: a -->
+  <div class="step-row">
+    <div class="step-header" onclick="toggleStep(this)">
+      <div class="step-badge" style="background:#c2410c">2</div>
+      <div class="step-header-text" style="color:#c2410c">Parámetro a — Homotecia y reflexión</div>
+      <div class="step-arrow">▶</div>
+    </div>
+    <div class="step-body">
+      <div class="param-block param-a">
+        <div class="param-title">¿Dónde está a?</div>
+        <p class="desc">Multiplica toda la raíz: <span class="formula-inline">a<span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x+b</span></span></span>. Por eso cambia cómo crece la gráfica en el <strong>eje y</strong>.</p>
+      </div>
+      <p class="desc" style="margin-top:4px"><strong>1. Homotecia vertical (estirar o comprimir):</strong></p>
+      <table class="mini-table">
+        <tr><th>Condición</th><th>Efecto visual</th></tr>
+        <tr><td>|a| &gt; 1</td><td>Gráfica más <strong>empinada</strong></td></tr>
+        <tr><td>0 &lt; |a| &lt; 1</td><td>Gráfica más <strong>plana</strong></td></tr>
+      </table>
+      <p class="desc" style="margin-top:10px"><strong>2. Reflexión (si a es negativo):</strong></p>
+      <table class="mini-table">
+        <tr><th>Condición</th><th>Efecto</th><th>Ámbito</th></tr>
+        <tr><td>a &gt; 0</td><td>Curva hacia ↑</td><td>[c, +∞[</td></tr>
+        <tr><td>a &lt; 0</td><td>Curva hacia ↓ (reflexión)</td><td>]−∞, c]</td></tr>
+      </table>
+      <div class="interp-box">
+        <div class="interp-title">⚡ Interpretación rápida</div>
+        <div class="interp-item"><strong>a</strong> controla la inclinación vertical (homotecia)</div>
+        <div class="interp-item">El <strong>signo</strong> de a: positivo=arriba, negativo=abajo (reflexión)</div>
+        <div class="interp-item">Si a &gt; 0: ámbito <strong>[c, +∞[</strong></div>
+        <div class="interp-item">Si a &lt; 0: ámbito <strong>]−∞, c]</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 3: c -->
+  <div class="step-row">
+    <div class="step-header" onclick="toggleStep(this)">
+      <div class="step-badge" style="background:#15803d">3</div>
+      <div class="step-header-text" style="color:#15803d">Parámetro c — Traslación vertical</div>
+      <div class="step-arrow">▶</div>
+    </div>
+    <div class="step-body">
+      <div class="param-block param-c">
+        <div class="param-title">¿Dónde está c?</div>
+        <p class="desc">Está <strong>fuera</strong> de la raíz: <span class="formula-inline">... + c</span>. Por eso afecta el <strong>eje y</strong>.</p>
+      </div>
+      <p class="desc"><strong>Efecto principal:</strong> mueve toda la gráfica <strong>verticalmente</strong>.</p>
+      <table class="mini-table">
+        <tr><th>Condición</th><th>Desplazamiento</th></tr>
+        <tr><td>c &gt; 0</td><td>⬆ c unidades hacia arriba</td></tr>
+        <tr><td>c &lt; 0</td><td>⬇ |c| unidades hacia abajo</td></tr>
+      </table>
+      <div class="interp-box">
+        <div class="interp-title">⚡ Interpretación rápida</div>
+        <div class="interp-item"><strong>c</strong> define la altura donde está la curva</div>
+        <div class="interp-item"><strong>c</strong> es la coordenada y del punto inicial</div>
+        <div class="interp-item">Si a &gt; 0: ámbito [<strong>c</strong>, +∞[ → c es el mínimo</div>
+        <div class="interp-item">Si a &lt; 0: ámbito ]−∞, <strong>c</strong>] → c es el máximo</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 4: Punto inicial -->
+  <div class="step-row">
+    <div class="step-header" onclick="toggleStep(this)">
+      <div class="step-badge">4</div>
+      <div class="step-header-text">Punto inicial completo</div>
+      <div class="step-arrow">▶</div>
+    </div>
+    <div class="step-body">
+      <p class="desc">Con los tres parámetros analizados, se identifica el punto inicial:</p>
+      <div style="background:linear-gradient(135deg,#1a3c6e,#2563b0);border-radius:12px;padding:16px;text-align:center;margin:10px 0;">
+        <div style="color:#93c5fd;font-size:12px;font-weight:700;text-transform:uppercase;margin-bottom:4px;">Punto Inicial</div>
+        <div style="color:#fff;font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:900;">(−b, c)</div>
+      </div>
+      <table class="mini-table">
+        <tr><th>Coordenada</th><th>Viene de</th><th>Valor</th></tr>
+        <tr><td>x</td><td>Parámetro b</td><td><strong>x = −b</strong></td></tr>
+        <tr><td>y</td><td>Parámetro c</td><td><strong>y = c</strong></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- PASO 5: Interpretación -->
+  <div class="step-row">
+    <div class="step-header" onclick="toggleStep(this)">
+      <div class="step-badge" style="background:var(--naranja)">5</div>
+      <div class="step-header-text" style="color:var(--naranja)">Interpretación final</div>
+      <div class="step-arrow">▶</div>
+    </div>
+    <div class="step-body">
+      <p class="desc">Una vez analizados los tres parámetros se concluye:</p>
+      <table class="mini-table">
+        <tr><th>Aspecto</th><th>Determinado por</th></tr>
+        <tr><td><strong>Dominio</strong></td><td>[−b, +∞[</td></tr>
+        <tr><td><strong>Ámbito (a&gt;0)</strong></td><td>[c, +∞[</td></tr>
+        <tr><td><strong>Ámbito (a&lt;0)</strong></td><td>]−∞, c]</td></tr>
+        <tr><td><strong>Crecimiento</strong></td><td>a &gt; 0 → creciente</td></tr>
+        <tr><td><strong>Decrecimiento</strong></td><td>a &lt; 0 → decreciente</td></tr>
+        <tr><td><strong>Forma de curva</strong></td><td>|a|: empinada o plana</td></tr>
+      </table>
+      <div class="interp-box" style="margin-top:10px">
+        <div class="interp-title">⚡ Resumen visual</div>
+        <div class="interp-item"><span class="highlight-b">b</span> → mueve el inicio horizontalmente (dominio)</div>
+        <div class="interp-item"><span class="highlight-a">a</span> → inclinación, orientación y ámbito</div>
+        <div class="interp-item"><span class="highlight-c">c</span> → sube/baja la gráfica (ámbito final)</div>
+        <div class="interp-item">Punto inicial: <strong>(−b, c)</strong></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===================== EXPLORAR ===================== -->
+<div id="page-explorar" class="page">
+
+  <div class="card">
+    <div class="sec-title">🔢 Ajusta los parámetros</div>
+    
+    <div class="slider-group">
+      <div class="slider-label">
+        <span class="slider-name b">b =</span>
+        <span class="slider-val b" id="val-b">0</span>
+      </div>
+      <input type="range" id="sl-b" min="-8" max="8" step="1" value="0" oninput="updateGraph()">
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label">
+        <span class="slider-name a">a =</span>
+        <span class="slider-val a" id="val-a">1</span>
+      </div>
+      <input type="range" id="sl-a" min="-4" max="4" step="0.1" value="1" oninput="updateGraph()">
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label">
+        <span class="slider-name c">c =</span>
+        <span class="slider-val c" id="val-c">0</span>
+      </div>
+      <input type="range" id="sl-c" min="-8" max="8" step="1" value="0" oninput="updateGraph()">
+    </div>
+
+    <div class="formula-box" id="formula-display">f(x) = <span class="rad rad-w"><span class="rad-sym">√</span><span class="rad-body">x</span></span></div>
+    <button class="reset-btn" onclick="resetSliders()">↺ Restablecer</button>
+  </div>
+
+  <div class="card">
+    <div class="canvas-wrap">
+      <canvas id="mainCanvas" height="300"></canvas>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#94a3b8;"></div><span>Función base <span class="rad"><span class="rad-sym">√</span><span class="rad-body">x</span></span></span></div>
+      <div class="legend-item"><div class="legend-dot" style="background:#e07b20;"></div><span>Función transformada</span></div>
+      <div class="legend-item"><div class="legend-dot" style="background:#dc2626;width:8px;height:8px;border-radius:50%;"></div><span>Punto inicial</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">📊 Análisis paso a paso</div>
+    <div class="steps-container" id="analysis-steps"></div>
+    <div class="info-grid" id="info-grid">
+      <div class="info-item"><div class="info-item-label">Punto inicial</div><div class="info-item-val" id="inf-punto">-</div></div>
+      <div class="info-item"><div class="info-item-label">Dominio</div><div class="info-item-val" id="inf-dom">-</div></div>
+      <div class="info-item"><div class="info-item-label">Ámbito</div><div class="info-item-val" id="inf-amb">-</div></div>
+      <div class="info-item"><div class="info-item-label">Tipo</div><div class="info-item-val" id="inf-tipo">-</div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===================== ACTIVIDADES ===================== -->
+<div id="page-actividades" class="page">
+
+  <div class="score-bar">
+    <div>
+      <div style="font-size:12px;opacity:0.8;">Puntuación</div>
+      <div class="score-num" id="score-display">0 / 0</div>
+    </div>
+    <div style="font-size:11px;opacity:0.7;text-align:right;">Responde todas<br>las actividades</div>
+  </div>
+
+  <!-- ACTIVIDAD 1 - Dado el criterio, identificar gráfica -->
+  <div class="activity-card">
+    <div class="activity-num">Ejercicio 1</div>
+    <div class="activity-q">¿Cuál gráfica representa mejor la función <span class="formula-inline">f(x) = 5<span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x+2</span></span></span>?</div>
+    <canvas id="act1-canvas" class="act-canvas" height="160"></canvas>
+    <div style="margin-top:10px;" id="act1-info" style="font-size:12px;color:#64748b;"></div>
+    <div class="options-list" id="act1-opts">
+      <button class="option-btn" onclick="checkAct(1,'A','A')"><span class="option-letter">A</span>Punto inicial (−2, 0), curva hacia arriba, a = 5 (empinada)</button>
+      <button class="option-btn" onclick="checkAct(1,'B','A')"><span class="option-letter">B</span>Punto inicial (2, 0), curva hacia arriba, a = 5</button>
+      <button class="option-btn" onclick="checkAct(1,'C','A')"><span class="option-letter">C</span>Punto inicial (−2, 0), curva hacia abajo, a = −5</button>
+    </div>
+    <div class="feedback" id="act1-fb"></div>
+  </div>
+
+  <!-- ACTIVIDAD 2 - Dado criterio identificar parámetros -->
+  <div class="activity-card">
+    <div class="activity-num">Ejercicio 2</div>
+    <div class="activity-q">Para la función <span class="formula-inline">f(x) = −2<span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x−3</span></span> + 1</span>, ¿cuál es el ámbito correcto?</div>
+    <div class="options-list" id="act2-opts">
+      <button class="option-btn" onclick="checkAct(2,'A','C')"><span class="option-letter">A</span>[1, +∞[</button>
+      <button class="option-btn" onclick="checkAct(2,'B','C')"><span class="option-letter">B</span>[−2, +∞[</button>
+      <button class="option-btn" onclick="checkAct(2,'C','C')"><span class="option-letter">C</span>]−∞, 1]</button>
+    </div>
+    <div class="feedback" id="act2-fb"></div>
+  </div>
+
+  <!-- ACTIVIDAD 3 - Tipo 3: interpretación -->
+  <div class="activity-card">
+    <div class="activity-num">Ejercicio 3</div>
+    <div class="activity-q">La gráfica de una función raíz va hacia <strong>abajo</strong> (decreciente) y el punto inicial es (4, −2). ¿Qué valores tienen a y c?</div>
+    <div class="options-list" id="act3-opts">
+      <button class="option-btn" onclick="checkAct(3,'A','B')"><span class="option-letter">A</span>a = 1, c = −2</button>
+      <button class="option-btn" onclick="checkAct(3,'B','B')"><span class="option-letter">B</span>a es negativo, c = −2</button>
+      <button class="option-btn" onclick="checkAct(3,'C','B')"><span class="option-letter">C</span>a = −2, c = 4</button>
+    </div>
+    <div class="feedback" id="act3-fb"></div>
+  </div>
+
+  <!-- ACTIVIDAD 4 - Tipo 4: transformaciones -->
+  <div class="activity-card">
+    <div class="activity-num">Ejercicio 4</div>
+    <div class="activity-q">Si los puntos de <span class="formula-inline">h(x) = <span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x</span></span></span> se desplazan <strong>3 unidades a la izquierda</strong> y <strong>2 unidades hacia arriba</strong>, la función resultante es:</div>
+    <div class="options-list" id="act4-opts">
+      <button class="option-btn" onclick="checkAct(4,'A','B')"><span class="option-letter">A</span><span class="formula-inline">h(x) = <span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x−3</span></span> + 2</span></button>
+      <button class="option-btn" onclick="checkAct(4,'B','B')"><span class="option-letter">B</span><span class="formula-inline">h(x) = <span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x+3</span></span> + 2</span></button>
+      <button class="option-btn" onclick="checkAct(4,'C','B')"><span class="option-letter">C</span><span class="formula-inline">h(x) = <span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x+3</span></span> − 2</span></button>
+    </div>
+    <div class="feedback" id="act4-fb"></div>
+  </div>
+
+  <!-- ACTIVIDAD 5 - Dominio -->
+  <div class="activity-card">
+    <div class="activity-num">Ejercicio 5</div>
+    <div class="activity-q">Para <span class="formula-inline">g(x) = −<span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x+10</span></span> + 2</span>, identifica los valores de los parámetros:</div>
+    <div id="act5-inputs">
+      <div class="input-group">
+        <div class="input-label">¿Cuánto vale a?</div>
+        <div class="input-row">
+          <input type="number" id="act5-dom" placeholder="a = ">
+          <button class="check-btn" onclick="checkAct5()">Verificar</button>
+        </div>
+      </div>
+      <div class="input-group">
+        <div class="input-label">¿Cuánto vale b?</div>
+        <input type="number" id="act5-px" placeholder="b = ">
+      </div>
+      <div class="input-group">
+        <div class="input-label">¿Cuánto vale c?</div>
+        <input type="number" id="act5-py" placeholder="c = ">
+      </div>
+    </div>
+    <div class="feedback" id="act5-fb"></div>
+  </div>
+
+  <!-- ACTIVIDAD 6 - Criterio desde análisis -->
+  <div class="activity-card">
+    <div class="activity-num">Ejercicio 6</div>
+    <div class="activity-q">Una función raíz tiene: punto inicial (−5, 3), es decreciente y la gráfica es más empinada que la base. ¿Cuál es el criterio más probable?</div>
+    <div class="options-list" id="act6-opts">
+      <button class="option-btn" onclick="checkAct(6,'A','B')"><span class="option-letter">A</span><span class="formula-inline">f(x) = 2<span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x+5</span></span> + 3</span></button>
+      <button class="option-btn" onclick="checkAct(6,'B','B')"><span class="option-letter">B</span><span class="formula-inline">f(x) = −2<span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x+5</span></span> + 3</span></button>
+      <button class="option-btn" onclick="checkAct(6,'C','B')"><span class="option-letter">C</span><span class="formula-inline">f(x) = −2<span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x−5</span></span> + 3</span></button>
+    </div>
+    <div class="feedback" id="act6-fb"></div>
+  </div>
+
+  <!-- ACTIVIDAD 7 - Tipo 2: identificar gráfica correcta -->
+  <div class="activity-card">
+    <div class="activity-num">Ejercicio 7</div>
+    <div class="activity-q">¿Cuál descripción corresponde mejor a la función <span class="formula-inline">f(x) = <span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x−4</span></span> − 3</span>?</div>
+    <div class="options-list" id="act7-opts">
+      <button class="option-btn" onclick="checkAct(7,'A','B')"><span class="option-letter">A</span>Punto inicial (4, 3), curva creciente hacia arriba</button>
+      <button class="option-btn" onclick="checkAct(7,'B','B')"><span class="option-letter">B</span>Punto inicial (4, −3), curva creciente hacia arriba</button>
+      <button class="option-btn" onclick="checkAct(7,'C','B')"><span class="option-letter">C</span>Punto inicial (−4, −3), curva creciente hacia arriba</button>
+    </div>
+    <div class="feedback" id="act7-fb"></div>
+  </div>
+
+  <!-- ACTIVIDAD 8 - Tipo 3: reflexión y crecimiento -->
+  <div class="activity-card">
+    <div class="activity-num">Ejercicio 8</div>
+    <div class="activity-q">Para la función <span class="formula-inline">f(x) = −<span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x+6</span></span> + 4</span>, ¿cuál de las siguientes afirmaciones es correcta?</div>
+    <div class="options-list" id="act8-opts">
+      <button class="option-btn" onclick="checkAct(8,'A','C')"><span class="option-letter">A</span>La función es creciente y su ámbito es [4, +∞[</button>
+      <button class="option-btn" onclick="checkAct(8,'B','C')"><span class="option-letter">B</span>Hay reflexión respecto al eje x y el ámbito es [−6, +∞[</button>
+      <button class="option-btn" onclick="checkAct(8,'C','C')"><span class="option-letter">C</span>Hay reflexión respecto al eje x, la función es decreciente y el ámbito es ]−∞, 4]</button>
+    </div>
+    <div class="feedback" id="act8-fb"></div>
+  </div>
+
+  <!-- ACTIVIDAD 9 - Tipo 1: dominio y ámbito completos -->
+  <div class="activity-card">
+    <div class="activity-num">Ejercicio 9</div>
+    <div class="activity-q">Dada la función <span class="formula-inline">h(x) = 3<span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x+7</span></span> − 2</span>, completa los valores:</div>
+    <div id="act9-inputs">
+      <div class="input-group">
+        <div class="input-label">Coordenada x del punto inicial</div>
+        <div class="input-row">
+          <input type="number" id="act9-px" placeholder="x = ">
+          <button class="check-btn" onclick="checkAct9()">Verificar</button>
+        </div>
+      </div>
+      <div class="input-group">
+        <div class="input-label">Coordenada y del punto inicial (y = c)</div>
+        <input type="number" id="act9-py" placeholder="y = ">
+      </div>
+      <div class="input-group">
+        <div class="input-label">¿La función es creciente o decreciente? (escribe 1 si es creciente, −1 si es decreciente)</div>
+        <input type="number" id="act9-tipo" placeholder="1 o −1">
+      </div>
+    </div>
+    <div class="feedback" id="act9-fb"></div>
+  </div>
+
+  <!-- ACTIVIDAD 10 - Tipo 4: transformaciones con a negativo -->
+  <div class="activity-card">
+    <div class="activity-num">Ejercicio 10</div>
+    <div class="activity-q">Si la función base <span class="formula-inline"><span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x</span></span></span> se <strong>refleja respecto al eje x</strong>, luego se desplaza <strong>5 unidades a la derecha</strong> y <strong>1 unidad hacia abajo</strong>, ¿cuál es el criterio resultante?</div>
+    <div class="options-list" id="act10-opts">
+      <button class="option-btn" onclick="checkAct(10,'A','B')"><span class="option-letter">A</span><span class="formula-inline">f(x) = −<span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x+5</span></span> − 1</span></button>
+      <button class="option-btn" onclick="checkAct(10,'B','B')"><span class="option-letter">B</span><span class="formula-inline">f(x) = −<span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x−5</span></span> − 1</span></button>
+      <button class="option-btn" onclick="checkAct(10,'C','B')"><span class="option-letter">C</span><span class="formula-inline">f(x) = <span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x−5</span></span> − 1</span></button>
+    </div>
+    <div class="feedback" id="act10-fb"></div>
+  </div>
+
+</div>
+<div id="page-resumen" class="page">
+
+  <div class="card" style="background:linear-gradient(135deg,#1a3c6e,#2563b0);color:#fff;">
+    <div style="font-size:13px;opacity:0.8;margin-bottom:4px;">Forma general</div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:900;color:var(--naranja-claro);text-align:center;padding:8px 0;">f(x) = a<span class="rad" style="color:var(--naranja-claro);"><span class="rad-sym">√</span><span class="rad-body" style="border-top:3.5px solid var(--naranja-claro);">x+b</span></span> + c</div>
+    <div style="text-align:center;font-size:13px;opacity:0.8;margin-top:4px;">Punto inicial: (−b, c)</div>
+  </div>
+
+  <div class="card card-blue">
+    <div class="sec-title"><span class="step-badge">1</span> Parámetro b</div>
+    <table class="mini-table">
+      <tr><th>Elemento</th><th>Valor</th></tr>
+      <tr><td>Ubicación</td><td>Dentro de <span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x+<strong>b</strong></span></span></td></tr>
+      <tr><td>Efecto</td><td>Traslación horizontal</td></tr>
+      <tr><td>Inicio en x</td><td>x = −b</td></tr>
+      <tr><td>Dominio</td><td>[−b, +∞[</td></tr>
+      <tr><td>b &gt; 0</td><td>Mueve a la izquierda</td></tr>
+      <tr><td>b &lt; 0</td><td>Mueve a la derecha</td></tr>
+    </table>
+  </div>
+
+  <div class="card card-orange">
+    <div class="sec-title"><span class="step-badge" style="background:#c2410c">2</span> Parámetro a</div>
+    <table class="mini-table">
+      <tr><th>Elemento</th><th>Valor</th></tr>
+      <tr><td>Ubicación</td><td>Multiplica <span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x+b</span></span></td></tr>
+      <tr><td>Efecto</td><td>Homotecia + reflexión</td></tr>
+      <tr><td>a &gt; 0</td><td>Creciente, ámbito [c, +∞[</td></tr>
+      <tr><td>a &lt; 0</td><td>Decreciente, ámbito ]−∞, c]</td></tr>
+      <tr><td>|a| &gt; 1</td><td>Más empinada</td></tr>
+      <tr><td>0 &lt; |a| &lt; 1</td><td>Más plana</td></tr>
+    </table>
+  </div>
+
+  <div class="card card-green">
+    <div class="sec-title"><span class="step-badge" style="background:#15803d">3</span> Parámetro c</div>
+    <table class="mini-table">
+      <tr><th>Elemento</th><th>Valor</th></tr>
+      <tr><td>Ubicación</td><td>Fuera: ... + c</td></tr>
+      <tr><td>Efecto</td><td>Traslación vertical</td></tr>
+      <tr><td>c &gt; 0</td><td>Sube la gráfica</td></tr>
+      <tr><td>c &lt; 0</td><td>Baja la gráfica</td></tr>
+      <tr><td>Punto inicial y</td><td>y = c</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">🔑 Ejemplos rápidos</div>
+    
+    <div style="border-left:4px solid var(--azul-med);padding-left:12px;margin-bottom:12px;">
+      <div style="font-weight:700;color:var(--azul);font-size:15px;">f(x) = <span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x+3</span></span> + 7</div>
+      <div style="font-size:13px;margin-top:5px;line-height:1.7;">
+        a=1, b=3, c=7<br>
+        Punto inicial: <strong>(−3, 7)</strong><br>
+        Dominio: [−3, +∞[ | Ámbito: [7, +∞[<br>
+        Creciente (a=1&gt;0)
+      </div>
+    </div>
+    
+    <div style="border-left:4px solid var(--naranja);padding-left:12px;margin-bottom:12px;">
+      <div style="font-weight:700;color:var(--naranja);font-size:15px;">h(x) = −2<span class="rad rad-o"><span class="rad-sym">√</span><span class="rad-body">x−5</span></span> + 2</div>
+      <div style="font-size:13px;margin-top:5px;line-height:1.7;">
+        a=−2, b=−5, c=2<br>
+        Punto inicial: <strong>(5, 2)</strong><br>
+        Dominio: [5, +∞[ | Ámbito: ]−∞, 2]<br>
+        Decreciente (a=−2&lt;0) y más empinada
+      </div>
+    </div>
+
+    <div style="border-left:4px solid var(--verde);padding-left:12px;">
+      <div style="font-weight:700;color:var(--verde);font-size:15px;">g(x) = −<span class="rad rad-g"><span class="rad-sym">√</span><span class="rad-body">x+9</span></span> − 3</div>
+      <div style="font-size:13px;margin-top:5px;line-height:1.7;">
+        a=−1, b=9, c=−3<br>
+        Punto inicial: <strong>(−9, −3)</strong><br>
+        Dominio: [−9, +∞[ | Ámbito: ]−∞, −3]<br>
+        Decreciente, reflexión eje x
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">📐 Fracciones como parámetro a</div>
+    <p class="desc">Cuando a es una fracción, la gráfica queda <strong>más plana</strong> que la base:</p>
+    <div style="text-align:center;padding:14px;background:#f8fafc;border-radius:10px;border:1.5px solid #e2e8f0;margin:10px 0;font-size:16px;font-weight:700;color:var(--azul);">
+      f(x) = <span class="frac"><span>3</span><span>10</span></span>
+      <span class="rad rad-b"><span class="rad-sym">√</span><span class="rad-body">x</span></span> − 2
+    </div>
+    <p class="desc">Aquí <span class="frac" style="font-size:12px;"><span>3</span><span>10</span></span> está entre 0 y 1, por lo que la gráfica es <strong>más plana</strong> que <span class="rad rad-b" style="font-size:14px;font-weight:700;"><span class="rad-sym">√</span><span class="rad-body">x</span></span>.</p>
+    <p class="desc">Punto inicial: (0, −2) | Ámbito: [−2, +∞[</p>
+  </div>
+
+</div>
+
+<script>
+// ===================== STATE =====================
+let score = 0, answered = 0;
+const answered_map = {};
+
+// ===================== TABS =====================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'explorar') { setTimeout(() => { graphReady = false; initGraph(); }, 60); }
+  if (id === 'actividades') { setTimeout(drawAct1, 50); }
+}
+
+// ===================== STEPS =====================
+function toggleStep(header) {
+  const row = header.parentElement;
+  row.classList.toggle('open');
+}
+
+// ===================== GRAPH =====================
+let canvas, ctx, graphReady = false;
+
+function getCanvasWidth() {
+  const el = document.getElementById('mainCanvas');
+  if (!el) return 340;
+  const parent = el.parentElement;
+  const w = parent ? parent.getBoundingClientRect().width : 0;
+  return w > 40 ? w : (window.innerWidth - 28);
+}
+
+function initGraph() {
+  canvas = document.getElementById('mainCanvas');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = getCanvasWidth();
+  const h = 300;
+  canvas.width  = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  canvas.style.width  = w + 'px';
+  canvas.style.height = h + 'px';
+  ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  canvas._cssW = w;
+  canvas._cssH = h;
+  graphReady = true;
+  updateGraph();
+}
+
+function updateGraph() {
+  if (!canvas || !graphReady) return;
+  const a = parseFloat(document.getElementById('sl-a').value);
+  const b = parseFloat(document.getElementById('sl-b').value);
+  const c = parseFloat(document.getElementById('sl-c').value);
+
+  document.getElementById('val-a').textContent = a;
+  document.getElementById('val-b').textContent = b;
+  document.getElementById('val-c').textContent = c;
+
+  // Formula display con radical HTML
+  let fa = a === 1 ? '' : (a === -1 ? '−' : String(a));
+  let radicando = b === 0 ? 'x' : (b > 0 ? `x+${b}` : `x${b}`);
+  let fc = c === 0 ? '' : (c > 0 ? ` + ${c}` : ` − ${Math.abs(c)}`);
+  const radHTML = `<span class="rad rad-w"><span class="rad-sym">√</span><span class="rad-body">${radicando}</span></span>`;
+  document.getElementById('formula-display').innerHTML = `f(x) = ${fa}${radHTML}${fc}`;
+
+  drawGraph(a, b, c);
+  updateAnalysis(a, b, c);
+}
+
+function drawGraph(a, b, c) {
+  const W = canvas._cssW, H = canvas._cssH;
+  ctx.clearRect(0, 0, W, H);
+
+  const margin = 36;
+  const plotW = W - margin * 2;
+  const plotH = H - margin * 2;
+  const xRange = 20, yRange = 14;
+
+  function toPixX(x) { return margin + (x + xRange/2) / xRange * plotW; }
+  function toPixY(y) { return margin + (yRange/2 - y) / yRange * plotH; }
+
+  // Background
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 0.8;
+  for (let gx = -10; gx <= 10; gx += 1) {
+    const px = toPixX(gx);
+    ctx.beginPath(); ctx.moveTo(px, margin); ctx.lineTo(px, H - margin); ctx.stroke();
+    if (gx !== 0) {
+      ctx.fillStyle = '#94a3b8'; ctx.font = '8px Nunito,sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(gx, px, H - margin + 11);
+    }
+  }
+  for (let gy = -6; gy <= 6; gy += 1) {
+    const py = toPixY(gy);
+    ctx.beginPath(); ctx.moveTo(margin, py); ctx.lineTo(W - margin, py); ctx.stroke();
+    if (gy !== 0) {
+      ctx.fillStyle = '#94a3b8'; ctx.font = '8px Nunito,sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(gy, margin - 4, py + 3);
+    }
+  }
+
+  // Axes
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.8;
+  const ox = toPixX(0), oy = toPixY(0);
+  ctx.beginPath(); ctx.moveTo(margin, oy); ctx.lineTo(W - margin, oy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ox, margin); ctx.lineTo(ox, H - margin); ctx.stroke();
+  // Axis labels
+  ctx.fillStyle = '#1e293b'; ctx.font = 'bold 11px Nunito,sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('x', W - margin + 12, oy + 4);
+  ctx.fillText('y', ox, margin - 6);
+
+  // Base function √x (gray)
+  ctx.beginPath(); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.setLineDash([5,4]);
+  let first = true;
+  for (let px = 0; px <= plotW + 20; px++) {
+    const x = (px / plotW) * xRange - xRange/2;
+    if (x < 0) continue;
+    const y = Math.sqrt(x);
+    if (y > yRange/2 + 1) continue;
+    const sx = toPixX(x), sy = toPixY(y);
+    if (first) { ctx.moveTo(sx, sy); first = false; } else ctx.lineTo(sx, sy);
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+
+  // Transformed function
+  ctx.beginPath(); ctx.strokeStyle = '#e07b20'; ctx.lineWidth = 2.5;
+  first = true;
+  for (let px = 0; px <= plotW + 20; px++) {
+    const x = (px / plotW) * xRange - xRange/2;
+    const inner = x + b;
+    if (inner < 0) continue;
+    const y = a * Math.sqrt(inner) + c;
+    if (y > yRange/2 + 2 || y < -yRange/2 - 2) { first = true; continue; }
+    const sx = toPixX(x), sy = toPixY(y);
+    if (first) { ctx.moveTo(sx, sy); first = false; } else ctx.lineTo(sx, sy);
+  }
+  ctx.stroke();
+
+  // Initial point
+  const ipx = -b, ipy = c;
+  if (ipx >= -xRange/2 - 1 && ipx <= xRange/2 + 1) {
+    const spx = toPixX(ipx), spy = toPixY(ipy);
+    ctx.beginPath(); ctx.arc(spx, spy, 6, 0, Math.PI*2);
+    ctx.fillStyle = '#dc2626'; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    // Label
+    ctx.fillStyle = '#dc2626'; ctx.font = 'bold 10px Nunito,sans-serif'; ctx.textAlign = 'left';
+    const labelX = spx + 8, labelY = spy - 6;
+    ctx.fillText(`(${ipx}, ${ipy})`, labelX, labelY);
+  }
+}
+
+function updateAnalysis(a, b, c) {
+  const negB = -b;
+  const domStr = `[${negB}, +∞[`;
+  const ambStr = a >= 0 ? `[${c}, +∞[` : `]−∞, ${c}]`;
+  const tipo = a >= 0 ? '↑ Creciente' : '↓ Decreciente';
+
+  document.getElementById('inf-punto').textContent = `(${negB}, ${c})`;
+  document.getElementById('inf-dom').textContent = domStr;
+  document.getElementById('inf-amb').textContent = ambStr;
+  document.getElementById('inf-tipo').textContent = tipo;
+
+  // Steps
+  const abs_a = Math.abs(a);
+  const empinada = abs_a > 1 ? 'más empinada' : (abs_a < 1 && abs_a > 0 ? 'más plana' : 'igual inclinación');
+  const reflexion = a < 0 ? '✅ Sí hay reflexión respecto al eje x' : '❌ No hay reflexión';
+
+  document.getElementById('analysis-steps').innerHTML = `
+    <div class="step-row open">
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-badge">1</div>
+        <div class="step-header-text" style="color:#1d4ed8">Paso 1: b = ${b}</div>
+        <div class="step-arrow">▶</div>
+      </div>
+      <div class="step-body">
+        <p class="desc">Está dentro de la raíz. El inicio de la gráfica es en <strong>x = ${negB}</strong>.</p>
+        <p class="desc">Dominio: <strong>${domStr}</strong></p>
+        ${b > 0 ? `<p class="desc" style="color:#1d4ed8">▶ b > 0: gráfica desplazada ${b} unidades a la izquierda</p>` : 
+          b < 0 ? `<p class="desc" style="color:#1d4ed8">▶ b < 0: gráfica desplazada ${Math.abs(b)} unidades a la derecha</p>` :
+          `<p class="desc">▶ b = 0: sin traslación horizontal</p>`}
+      </div>
+    </div>
+    <div class="step-row open">
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-badge" style="background:#c2410c">2</div>
+        <div class="step-header-text" style="color:#c2410c">Paso 2: a = ${a}</div>
+        <div class="step-arrow">▶</div>
+      </div>
+      <div class="step-body">
+        <p class="desc">Multiplica la raíz. Controla inclinación y orientación.</p>
+        <p class="desc"><strong>${reflexion}</strong></p>
+        <p class="desc">Gráfica: <strong>${empinada}</strong> que la función base</p>
+        <p class="desc">Función: <strong>${a >= 0 ? 'creciente' : 'decreciente'}</strong></p>
+        <p class="desc">Ámbito: <strong>${ambStr}</strong></p>
+      </div>
+    </div>
+    <div class="step-row open">
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-badge" style="background:#15803d">3</div>
+        <div class="step-header-text" style="color:#15803d">Paso 3: c = ${c}</div>
+        <div class="step-arrow">▶</div>
+      </div>
+      <div class="step-body">
+        <p class="desc">Está fuera de la raíz. Desplaza verticalmente.</p>
+        ${c > 0 ? `<p class="desc" style="color:#15803d">▶ c > 0: gráfica sube ${c} unidades</p>` :
+          c < 0 ? `<p class="desc" style="color:#15803d">▶ c < 0: gráfica baja ${Math.abs(c)} unidades</p>` :
+          `<p class="desc">▶ c = 0: sin traslación vertical</p>`}
+        <p class="desc">Coordenada y del punto inicial: <strong>y = ${c}</strong></p>
+      </div>
+    </div>
+    <div class="step-row open">
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-badge">4</div>
+        <div class="step-header-text">Paso 4: Punto inicial</div>
+        <div class="step-arrow">▶</div>
+      </div>
+      <div class="step-body">
+        <div style="text-align:center;background:var(--azul);color:#fff;border-radius:8px;padding:12px;font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:900;">(${negB}, ${c})</div>
+        <p class="desc" style="margin-top:8px">x = −b = −(${b}) = <strong>${negB}</strong></p>
+        <p class="desc">y = c = <strong>${c}</strong></p>
+      </div>
+    </div>
+  `;
+}
+
+function resetSliders() {
+  document.getElementById('sl-a').value = 1;
+  document.getElementById('sl-b').value = 0;
+  document.getElementById('sl-c').value = 0;
+  updateGraph();
+}
+
+// ===================== ACTIVITIES =====================
+function checkAct(num, chosen, correct) {
+  if (answered_map[num]) return;
+  answered_map[num] = true;
+  answered++;
+
+  const opts = document.querySelectorAll(`#act${num}-opts .option-btn`);
+  const letters = ['A','B','C'];
+  opts.forEach((btn, i) => {
+    if (letters[i] === correct) btn.classList.add('correct');
+    else if (letters[i] === chosen) btn.classList.add('wrong');
+    btn.onclick = null;
+  });
+
+  const fb = document.getElementById(`act${num}-fb`);
+  fb.classList.add('show');
+
+  const feedbacks = {
+    1: {
+      A: '✅ ¡Correcto! f(x) = 5√(x+2): b=2 → inicio en x=−2. a=5>0 → creciente y empinada. c=0 → punto inicial (−2, 0).',
+      B: '❌ Con b=2, el inicio es en x=−b=−2, no en x=2.',
+      C: '❌ a=5 es positivo, la curva va hacia arriba.'
+    },
+    2: {
+      A: '❌ a=−2<0, la función es decreciente. El ámbito va hacia −∞.',
+      B: '❌ El ámbito depende de a y c, no solo de a.',
+      C: '✅ ¡Correcto! a=−2<0 → refleja la gráfica. c=1 → el máximo es y=1. Ámbito: ]−∞, 1].'
+    },
+    3: {
+      A: '❌ Si la gráfica va hacia abajo, a debe ser negativo.',
+      B: '✅ ¡Correcto! Si la curva va hacia abajo, a<0. El punto inicial (4,−2) indica c=−2.',
+      C: '❌ El punto inicial (4,−2) da b=−4 y c=−2, no a=−2 y c=4.'
+    },
+    4: {
+      A: '❌ Desplazar a la izquierda significa b>0 (dentro de la raíz sumamos).',
+      B: '✅ ¡Correcto! 3 a la izquierda → b=3 → √(x+3). 2 arriba → c=2. Resultado: √(x+3)+2.',
+      C: '❌ 2 unidades arriba significa c=+2, no c=−2.'
+    },
+    6: {
+      A: '❌ a=2>0, la función sería creciente. El enunciado dice decreciente.',
+      B: '✅ ¡Correcto! Punto inicial (−5, 3): b=5, c=3. Decreciente: a<0. Empinada: |a|>1. f(x)=−2√(x+5)+3.',
+      C: '❌ b=−5 daría punto inicial en x=5, no en x=−5.'
+    },
+    7: {
+      A: '❌ c=−3, no c=3. La coordenada y del punto inicial viene de c, que aquí es −3.',
+      B: '✅ ¡Correcto! b=−4 → inicio en x=−(−4)=4. c=−3 → punto inicial (4,−3). a=1>0 → creciente.',
+      C: '❌ b=−4 → inicio en x=4, no en x=−4. Recuerda: inicio en x=−b.'
+    },
+    8: {
+      A: '❌ a=−1<0, la función es decreciente, no creciente.',
+      B: '❌ El ámbito no depende de b. Con a<0 y c=4, el ámbito es ]−∞, 4].',
+      C: '✅ ¡Correcto! a=−1<0 → reflexión respecto al eje x y función decreciente. c=4 → el máximo es y=4. Ámbito: ]−∞, 4].'
+    },
+    10: {
+      A: '❌ Desplazar a la derecha significa b<0. Con b=−5 queda √(x−5), no √(x+5).',
+      B: '✅ ¡Correcto! Reflexión → a=−1. 5 a la derecha → b=−5 → √(x−5). 1 abajo → c=−1. Resultado: −√(x−5)−1.',
+      C: '❌ Falta la reflexión. La curva debe ir hacia abajo, entonces a=−1, no a=1.'
+    }
+  };
+
+  if (chosen === correct) {
+    score++;
+    fb.classList.add('ok');
+    fb.textContent = feedbacks[num][correct];
+  } else {
+    fb.classList.add('ko');
+    fb.textContent = feedbacks[num][chosen];
+  }
+  document.getElementById('score-display').textContent = `${score} / ${answered}`;
+}
+
+function checkAct5() {
+  if (answered_map[5]) return;
+  const a = parseFloat(document.getElementById('act5-dom').value);
+  const b = parseFloat(document.getElementById('act5-px').value);
+  const c = parseFloat(document.getElementById('act5-py').value);
+
+  const fb = document.getElementById('act5-fb');
+  fb.classList.add('show');
+  answered_map[5] = true;
+  answered++;
+
+  // g(x) = −√(x+10) + 2 → a=−1, b=10, c=2
+  if (a === -1 && b === 10 && c === 2) {
+    score++;
+    fb.classList.add('ok');
+    fb.textContent = '✅ ¡Correcto! a=−1 (reflexión), b=10 (traslación horizontal), c=2 (traslación vertical).';
+  } else {
+    fb.classList.add('ko');
+    fb.textContent = '❌ g(x)=−√(x+10)+2: el coeficiente que multiplica la raíz es a=−1, el número dentro de la raíz es b=10, y el término independiente es c=2.';
+  }
+  document.getElementById('score-display').textContent = `${score} / ${answered}`;
+}
+
+function checkAct9() {
+  if (answered_map[9]) return;
+  const px = parseFloat(document.getElementById('act9-px').value);
+  const py = parseFloat(document.getElementById('act9-py').value);
+  const tipo = parseFloat(document.getElementById('act9-tipo').value);
+
+  const fb = document.getElementById('act9-fb');
+  fb.classList.add('show');
+  answered_map[9] = true;
+  answered++;
+
+  // h(x) = 3√(x+7) − 2 → b=7, c=−2, punto inicial (−7,−2), a=3>0 creciente
+  if (px === -7 && py === -2 && tipo === 1) {
+    score++;
+    fb.classList.add('ok');
+    fb.textContent = '✅ ¡Correcto! b=7 → x=−7. c=−2 → y=−2. a=3>0 → creciente. Punto inicial: (−7, −2).';
+  } else {
+    fb.classList.add('ko');
+    fb.textContent = '❌ h(x)=3√(x+7)−2: b=7 → x=−b=−7. c=−2 → y=−2. a=3>0 → creciente (ingresa 1). Punto inicial: (−7, −2).';
+  }
+  document.getElementById('score-display').textContent = `${score} / ${answered}`;
+}
+
+function drawAct1() {
+  const c = document.getElementById('act1-canvas');
+  if (!c) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = c.parentElement.offsetWidth - 32;
+  c.width = w * dpr;
+  c.height = 160 * dpr;
+  const ctx2 = c.getContext('2d');
+  ctx2.scale(dpr, dpr);
+  const W = w, H = 160;
+
+  ctx2.fillStyle = '#f8fafc';
+  ctx2.fillRect(0, 0, W, H);
+
+  const margin = 30, plotW = W - margin*2, plotH = H - margin*2;
+  const xRange = 16, yRange = 10;
+  function tx(x) { return margin + (x + xRange/2)/xRange*plotW; }
+  function ty(y) { return margin + (yRange/2 - y)/yRange*plotH; }
+
+  // Grid
+  ctx2.strokeStyle = '#e2e8f0'; ctx2.lineWidth = 0.7;
+  for (let gx=-6;gx<=6;gx+=2) { ctx2.beginPath();ctx2.moveTo(tx(gx),margin);ctx2.lineTo(tx(gx),H-margin);ctx2.stroke(); }
+  for (let gy=-4;gy<=4;gy+=2) { ctx2.beginPath();ctx2.moveTo(margin,ty(gy));ctx2.lineTo(W-margin,ty(gy));ctx2.stroke(); }
+
+  // Axes
+  ctx2.strokeStyle='#64748b';ctx2.lineWidth=1.5;
+  ctx2.beginPath();ctx2.moveTo(margin,ty(0));ctx2.lineTo(W-margin,ty(0));ctx2.stroke();
+  ctx2.beginPath();ctx2.moveTo(tx(0),margin);ctx2.lineTo(tx(0),H-margin);ctx2.stroke();
+
+  // f(x) = 5√(x+2) — option A (correct)
+  ctx2.beginPath();ctx2.strokeStyle='#e07b20';ctx2.lineWidth=2.5;
+  let f = true;
+  for (let px=0;px<=plotW;px++) {
+    const x = (px/plotW)*xRange - xRange/2;
+    const inner = x+2;
+    if (inner<0) continue;
+    const y = 5*Math.sqrt(inner);
+    if (y>yRange/2+1||y<-yRange/2-1){f=true;continue;}
+    const sx=tx(x),sy=ty(y);
+    if(f){ctx2.moveTo(sx,sy);f=false;}else ctx2.lineTo(sx,sy);
+  }
+  ctx2.stroke();
+
+  // Point (−2, 0)
+  ctx2.beginPath();ctx2.arc(tx(-2),ty(0),5,0,Math.PI*2);
+  ctx2.fillStyle='#dc2626';ctx2.fill();
+  ctx2.strokeStyle='#fff';ctx2.lineWidth=1.5;ctx2.stroke();
+
+  // Axis labels
+  ctx2.fillStyle='#94a3b8';ctx2.font='9px sans-serif';ctx2.textAlign='center';
+  [-4,-2,2,4].forEach(v=>{
+    ctx2.fillText(v,tx(v),H-margin+12);
+    if(v!==0)ctx2.fillText(v,margin-10,ty(v)+3);
+  });
+
+  document.getElementById('act1-info').textContent = 'La gráfica naranja representa f(x) = 5√(x+2). Observa dónde inicia y hacia dónde va.';
+}
+
+// ===================== INIT =====================
+window.onload = function() {
+  initGraph();
+};
+window.onresize = function() {
+  if (canvas && graphReady) {
+    graphReady = false;
+    initGraph();
+  }
+};
+</script>
+</body>
+</html>
